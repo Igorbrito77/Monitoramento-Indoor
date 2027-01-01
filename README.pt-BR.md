@@ -24,12 +24,12 @@ Em todos os casos, 70% das amostras foram para treino e 30% para teste. Como as 
 
 ## Como reproduzir
 
-Não precisa de placa de Wi-Fi especial, só do **Python 3.11**. O código usa uma forma de chamar o pandas que deixou de existir na versão 2, por isso as versões são fixas:
+Não precisa de placa de Wi-Fi especial, só do **Python 3.11**. O código usa uma forma de chamar o pandas que deixou de existir na versão 2, por isso o [`requirements.txt`](requirements.txt) fixa todas as versões:
 
 ```bash
 git clone https://github.com/Igorbrito77/Monitoramento-Indoor.git
 cd Monitoramento-Indoor
-pip install "pandas==1.5.3" "scikit-learn==1.2.2" "numpy<2"
+pip install -r requirements.txt
 python script_validacao.py teste 60 10 0.3 N
 ```
 
@@ -51,7 +51,7 @@ O script mostra a tabela de acertos por cômodo e gera dois arquivos: `leituras_
 
 Este repositório tem a parte do envio. Os sensores e o banco que guarda as leituras não estão aqui.
 
-O envio exige Linux, acesso de administrador, o Scapy, o pacote `aircrack-ng` e uma placa que aceite o modo monitor. Use apenas em redes e ambientes em que você tenha autorização.
+O envio exige Linux, acesso de administrador, o Scapy, que já está no `requirements.txt`, o pacote `aircrack-ng` e uma placa que aceite o modo monitor. Use apenas em redes e ambientes em que você tenha autorização.
 
 ```bash
 sudo airmon-ng check kill          # encerra o que usa a placa, inclusive o Wi-Fi

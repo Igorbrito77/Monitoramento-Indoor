@@ -24,12 +24,12 @@ In every case, 70% of the samples were used for training and 30% for testing. Si
 
 ## Reproducing the results
 
-You don't need a special Wi-Fi card, just **Python 3.11**. The code calls pandas in a way that no longer exists in version 2, so the versions are pinned:
+You don't need a special Wi-Fi card, just **Python 3.11**. The code calls pandas in a way that no longer exists in version 2, so [`requirements.txt`](requirements.txt) pins every version:
 
 ```bash
 git clone https://github.com/Igorbrito77/Monitoramento-Indoor.git
 cd Monitoramento-Indoor
-pip install "pandas==1.5.3" "scikit-learn==1.2.2" "numpy<2"
+pip install -r requirements.txt
 python script_validacao.py teste 60 10 0.3 N
 ```
 
@@ -51,7 +51,7 @@ The script shows a table of accuracy by room and generates two files: `leituras_
 
 This repository has the sending part. The sensors and the database that stores the readings are not here.
 
-Sending requires Linux, administrator access, Scapy, the `aircrack-ng` package and a card that supports monitor mode. Use it only on networks and in places where you have permission.
+Sending requires Linux, administrator access, Scapy, which is already in `requirements.txt`, the `aircrack-ng` package and a card that supports monitor mode. Use it only on networks and in places where you have permission.
 
 ```bash
 sudo airmon-ng check kill          # stops whatever is using the card, including Wi-Fi
