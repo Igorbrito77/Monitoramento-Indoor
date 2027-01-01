@@ -1,28 +1,30 @@
-# 📡 Monitoramento Indoor
+# 📡 Indoor Positioning
 
-Descobre em que cômodo um dispositivo está pela intensidade do sinal de Wi-Fi (RSSI), sem GPS, que funciona mal em locais fechados.
+**English** · [Português](README.pt-BR.md)
 
-O projeto usa a técnica de *Wi-Fi fingerprint*: cada lugar tem uma "assinatura" de sinal, formada pela força com que ele chega a cada sensor. Primeiro, as assinaturas de lugares conhecidos são coletadas. Depois, um classificador **KNN** compara novas leituras com elas para dizer o lugar.
+Finds which room a device is in from the strength of its Wi-Fi signal (RSSI), without GPS, which works poorly indoors.
 
-Foi desenvolvido durante a graduação em Ciência da Computação na UFRRJ, com **Python**, **Scapy**, **pandas** e **scikit-learn**.
+The project uses a technique called *Wi-Fi fingerprinting*: each place has a signal "fingerprint", made up of how strongly the signal reaches each sensor. First, the fingerprints of known places are collected. Then a **KNN** classifier compares new readings with them to tell the place.
 
-## Resultados
+It was developed during my Computer Science degree at UFRRJ, in Brazil, with **Python**, **Scapy**, **pandas** and **scikit-learn**.
 
-Os dados vêm de uma coleta em uma casa, com 3 sensores e 7 pontos de referência: sala, cozinha, banheiro, corredor e três quartos. São 547.677 leituras, incluídas no repositório.
+## Results
 
-Cada amostra é a média do sinal em um intervalo de tempo. Quanto maior o intervalo, mais estável a assinatura:
+The data was collected in a house, with 3 sensors and 7 reference points: living room, kitchen, bathroom, hallway and three bedrooms. There are 547,677 readings, included in the repository.
 
-| Intervalo por amostra | Amostras por ponto | Acerto no teste |
+Each sample is the average signal over a time interval. The longer the interval, the more stable the fingerprint:
+
+| Interval per sample | Samples per point | Test accuracy |
 |---|---|---|
-| 1 segundo | 600 | 87% |
-| 5 segundos | 100 | 93% |
-| **10 segundos** | **60** | **98%** |
+| 1 second | 600 | 87% |
+| 5 seconds | 100 | 93% |
+| **10 seconds** | **60** | **98%** |
 
-Em todos os casos, 70% das amostras foram para treino e 30% para teste. Como as duas partes vêm da mesma coleta, o acerto pode ser menor em outro dia ou com os móveis em outro lugar.
+In every case, 70% of the samples were used for training and 30% for testing. Since both parts come from the same collection, accuracy may be lower on another day or with the furniture moved around.
 
-## Como reproduzir
+## Reproducing the results
 
-Não precisa de placa de Wi-Fi especial, só do **Python 3.11**. O código usa uma forma de chamar o pandas que deixou de existir na versão 2, por isso as versões são fixas:
+You don't need a special Wi-Fi card, just **Python 3.11**. The code calls pandas in a way that no longer exists in version 2, so the versions are pinned:
 
 ```bash
 git clone https://github.com/Igorbrito77/Monitoramento-Indoor.git
@@ -31,44 +33,44 @@ pip install "pandas==1.5.3" "scikit-learn==1.2.2" "numpy<2"
 python script_validacao.py teste 60 10 0.3 N
 ```
 
-| Parâmetro | No exemplo | O que é |
+| Parameter | In the example | What it is |
 |---|---|---|
-| 1 | `teste` | Nome usado nos arquivos gerados |
-| 2 | `60` | Amostras por ponto de referência |
-| 3 | `10` | Segundos de cada amostra |
-| 4 | `0.3` | Parte das amostras usada no teste |
-| 5 | `N` | `S` sorteia uma divisão nova a cada execução, e `N` repete sempre a mesma |
+| 1 | `teste` | Name used in the generated files |
+| 2 | `60` | Samples per reference point |
+| 3 | `10` | Seconds in each sample |
+| 4 | `0.3` | Share of the samples used for testing |
+| 5 | `N` | `S` draws a new split on every run, and `N` always repeats the same one |
 
-O script mostra a tabela de acertos por cômodo e gera dois arquivos: `leituras_sinal_teste.csv`, com as amostras, e `metricas_teste.csv`, com as métricas.
+The script shows a table of accuracy by room and generates two files: `leituras_sinal_teste.csv`, with the samples, and `metricas_teste.csv`, with the metrics.
 
-## Como coletar novos dados
+## Collecting new data
 
-1. Em cada ponto de referência, um notebook envia pacotes de Wi-Fi com um endereço MAC criado a partir do nome do lugar.
-2. Os sensores espalhados pelo ambiente captam os pacotes e registram a força do sinal.
-3. O MAC identifica de que ponto veio cada leitura.
+1. At each reference point, a laptop sends Wi-Fi packets with a MAC address created from the name of the place.
+2. The sensors placed around the environment pick up the packets and record the signal strength.
+3. The MAC address identifies which point each reading came from.
 
-Este repositório tem a parte do envio. Os sensores e o banco que guarda as leituras não estão aqui.
+This repository has the sending part. The sensors and the database that stores the readings are not here.
 
-O envio exige Linux, acesso de administrador, o Scapy, o pacote `aircrack-ng` e uma placa que aceite o modo monitor. Use apenas em redes e ambientes em que você tenha autorização.
+Sending requires Linux, administrator access, Scapy, the `aircrack-ng` package and a card that supports monitor mode. Use it only on networks and in places where you have permission.
 
 ```bash
-sudo airmon-ng check kill          # encerra o que usa a placa, inclusive o Wi-Fi
-sudo airmon-ng start wlp3s0        # ativa o modo monitor
-sudo python script_coleta.py       # pede o nome do ponto, o tempo e o intervalo de envio
-sudo airmon-ng stop wlp3s0mon      # volta ao modo normal
+sudo airmon-ng check kill          # stops whatever is using the card, including Wi-Fi
+sudo airmon-ng start wlp3s0        # turns on monitor mode
+sudo python script_coleta.py       # asks for the point name, the duration and the sending interval
+sudo airmon-ng stop wlp3s0mon      # goes back to normal mode
 ```
 
-Troque `wlp3s0` pelo nome da sua placa. No `script_coleta.py`, ajuste também `iface` (a placa em modo monitor) e `addr1` (o MAC de destino).
+Replace `wlp3s0` with the name of your card. In `script_coleta.py`, also set `iface` (the card in monitor mode) and `addr1` (the destination MAC address).
 
-## Arquivos
+## Files
 
-| Arquivo | O que faz |
+| File | What it does |
 |---|---|
-| `script_coleta.py` | Cria o MAC do ponto de referência e envia os pacotes |
-| `script_validacao.py` | Monta as amostras, treina o KNN e mede os acertos |
-| `script_validacao_input.py` | O mesmo, mas pergunta os parâmetros na tela |
-| `plotando_grafico_2d.py`, `plotando_grafico_parallel.py` | Desenham gráficos das amostras (pedem também `matplotlib` e `mlxtend`) |
-| `pkts-tcc-igor.csv` | Leituras coletadas em fevereiro de 2021 |
-| `geracao_pacotes.py` | Teste simples de envio de pacotes |
-| `interface.py` | Primeira versão com janela, em Python 2 |
-| `knn/` | Primeiros experimentos, com dados de sensores da UFRRJ. Dependem de uma API externa |
+| `script_coleta.py` | Creates the reference point's MAC address and sends the packets |
+| `script_validacao.py` | Builds the samples, trains the KNN and measures the accuracy |
+| `script_validacao_input.py` | The same, but asks for the parameters on screen |
+| `plotando_grafico_2d.py`, `plotando_grafico_parallel.py` | Draw charts of the samples (they also need `matplotlib` and `mlxtend`) |
+| `pkts-tcc-igor.csv` | Readings collected in February 2021 |
+| `geracao_pacotes.py` | Simple packet sending test |
+| `interface.py` | First version with a window, in Python 2 |
+| `knn/` | First experiments, with data from sensors at UFRRJ. They depend on an external API |
